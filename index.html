@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 8048</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='3' y='3' width='10' height='10' fill='%23e2513f'/><path d='M5 1v2M8 1v2M11 1v2M5 13v2M8 13v2M11 13v2' stroke='%2362b36b' stroke-width='1.4'/></svg>">
+</head>
+<body>
+<main>
+  <section id="die" aria-label="The chip">
+    <canvas id="gl" tabindex="0" aria-label="Layout of the chip. Drag to move, scroll to zoom, click a wire to follow it."></canvas>
+    <canvas id="over" aria-hidden="true"></canvas>
+    <header>
+      <h1>Visual 8048</h1>
+      <p id="tagline">Intel 8048H, 1 KB ROM, read back from its mask plot</p>
+    </header>
+    <div id="layers" role="group" aria-label="Layers">
+      <button data-l="metal" aria-pressed="true"><i></i>Metal</button>
+      <button data-l="poly" aria-pressed="true"><i></i>Poly</button>
+      <button data-l="diff" aria-pressed="true"><i></i>Diffusion</button>
+      <button data-l="contact" aria-pressed="true"><i></i>Contacts</button>
+      <button data-l="labels" aria-pressed="true">Labels</button>
+      <label>Activity <input type="range" id="activity" min="0" max="100" value="50" aria-label="How strongly switching wires show"></label>
+      <label>Behind <select id="back"><option value="">nothing</option><option value="die">die photo</option><option value="plot">mask plot</option></select></label>
+      <button id="fit">Whole chip</button>
+    </div>
+    <div id="card" hidden></div>
+    <div id="loading" role="status">Loading the chip…</div>
+  </section>
+
+  <aside>
+    <section id="game" aria-label="Game">
+      <canvas id="crt" width="1200" height="648" tabindex="0" aria-label="Terminal connected to the chip"></canvas>
+      <div id="controls">
+        <button id="start" class="main">Start round</button>
+        <label>Speed <select id="level"><option value="1">1, fastest</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="9">9, slowest</option></select></label>
+        <button id="zero">Reset scores</button>
+        <label class="check"><input type="checkbox" id="solo" checked> Computer plays 2</label>
+      </div>
+      <p id="help"></p>
+      <div id="pad" aria-label="Steering for player 1"><button data-d="4">←</button><button data-d="8">↑</button><button data-d="1">↓</button><button data-d="2">→</button></div>
+    </section>
+
+    <section id="run" aria-label="How the chip runs">
+      <div class="tabs" role="radiogroup" aria-label="Mode">
+        <button role="radio" id="m-play" aria-checked="true">Play</button>
+        <button role="radio" id="m-chip" aria-checked="false">Transistors only</button>
+      </div>
+      <p id="modetext"></p>
+      <div id="chipctl" hidden>
+        <button id="pause">Pause</button><button data-step="half">½ clock</button><button data-step="cycle">Cycle</button><button data-step="op">Instruction</button>
+        <label>Pace <select id="pace"><option value="0">as fast as it can</option><option value="30">30 half clocks/s</option><option value="6">6 half clocks/s</option><option value="2">2 half clocks/s</option></select></label>
+        <button id="boot">Power off and on</button>
+      </div>
+      <p id="proof" role="status"></p>
+    </section>
+
+    <section id="cpu" aria-label="Registers, read from the transistors">
+      <div id="now"></div>
+      <table id="regs"></table>
+      <details open><summary>Program</summary><ol id="code"></ol></details>
+      <details open><summary>RAM, 64 bytes</summary><div id="ram"></div></details>
+      <details><summary>Pins</summary><div id="pins"></div></details>
+    </section>
+
+    <details id="about"><summary>What am I looking at?</summary>
+      <p>Every wire and transistor here was traced from a pen plot of the chip's masks. The program in its ROM is a two-player light-cycle game for a serial terminal. It speaks through pin P2.7, reads the players' keys on port 1 and single-key commands on T0.</p>
+      <p>Bright means high, dark means low. While the chip runs fast you see about four pictures a second, faded into each other, and wires that switch more than usual glow. In single steps, what has just switched glows. The Activity slider sets how strongly this shows.</p>
+      <p><b>Play</b> runs the game at full speed on an instruction-level model. Several times a second the exact state of the game goes into the transistors, which run the ROM on from there. The 64 RAM bytes are written straight into their cells; everything else goes in through the pins, as a seven-instruction program on the bus. What you see is that short stretch.</p>
+      <p><b>Transistors only</b> has no such help. The transistors do everything and the terminal shows only what arrives on pin P2.7, at some 200 machine cycles per second. One character takes about a second and a half, one move several minutes.</p>
+      <p>In both modes each step is compared with the model: address, instruction, accumulator, flags and ports.</p>
+      <p>The computer opponent and the colours of the trails are additions. The program knows neither.</p>
+      <p>Layout: release k456, <span id="counts"></span>. The simulation has two levels and no real timing. Labels with a question mark are inferred.</p>
+    </details>
+  </aside>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

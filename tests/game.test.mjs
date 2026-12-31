@@ -1,0 +1,9 @@
+// The board on the instruction model: boot screen, start by key, player 2 alone, a finished round. And the P2.7 decoder on the transistors' pin.
+import fs from 'fs'; import assert from 'assert'; import { Game, Uart, UP } from '../js/game.js'; import { makeChip, Lockstep } from '../js/chip.js';
+const D = new URL('../', import.meta.url).pathname, rd = f => { const b = fs.readFileSync(D + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, rom = new Uint8Array(rd('data/rom.bin'));
+const text = g => [...Array(24)].map((_, y) => String.fromCharCode(...g.screen.c.subarray(y * 80, y * 80 + 80)).trimEnd());
+const g = new Game(rom); g.run(120000); assert(g.waiting); assert.match(text(g)[8], /PLAYER1: 0 .*PLAYER2: 0/); assert(g.send('1')); g.run(200000); assert(text(g)[0].startsWith('%%%%')); let n = 0; while (!g.waiting && n++ < 4000) g.run(4480); assert(g.waiting); console.log(text(g).join('\n'));
+const meta = JSON.parse(fs.readFileSync(D + 'data/meta.json')), chip = await makeChip(rd('engine/engine.wasm'), rd('data/net.bin'), meta), h = new Game(rom); chip.prepare(5); h.char = () => {}; h.run(3000);
+const L = new Lockstep(chip, rom, h.cpu); L.input = () => h.input(); const want = [], got = []; const m = new Game(rom, v => want.push(v)); while (h.txn) h.run(1); m.state = h.state; m.run(3600); const u = new Uart((v, ok) => { assert(ok); got.push(v); });
+L.load(h.cpu.state); for (let i = 0; i < 3600; i++) { while (!L.half()) if (L.phase === 20) u.sample(chip.pin('P27')); }
+console.log('from the P2.7 pin of the transistors:', JSON.stringify(String.fromCharCode(...got)), 'model:', JSON.stringify(String.fromCharCode(...want)), 'checks', L.checks, 'wrong', L.wrong.length); assert(got.length >= 8 && L.wrong.length === 0); got.forEach((v, i) => assert.equal(v, want[i])); 
