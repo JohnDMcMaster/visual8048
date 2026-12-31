@@ -27,9 +27,7 @@ Two logic levels, no real timing or voltages. The computer opponent and the trai
 
 ## On a web server
 
-    ./deploy.sh /var/www/html/visual8048        or  user@host:/path/visual8048
-
-It copies only what the page needs: static files, no server code. Do not clone the repository into the web folder, that would publish `.git` too. `.htaccess` sets the security headers and hides everything else; Apache reads it only with `AllowOverride FileInfo` (or `All`), and the headers need `mod_headers`. Without it the page still works, with the policy in `index.html`.
+Static files, no server code. A copy or clone of this folder in the web folder is fine on Apache: `.htaccess` serves only what the page needs, hides `.git`, sources and tests, and sets the security headers. Apache must be allowed to read it (`AllowOverride FileInfo` or `All`; the headers need `mod_headers`). Check: `https://YOUR.SITE/visual8048/.git/config` must say 404. If it does not, or for another server, `./deploy.sh DEST` copies only the page's own files.
 
 ## Files
 

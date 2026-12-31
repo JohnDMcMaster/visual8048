@@ -1,10 +1,10 @@
 # Static files only. All directives need no more than AllowOverride FileInfo.
 AddType application/wasm .wasm
 <IfModule mod_alias.c>
-  # If the whole repository ends up here: no .git or other dot files, no sources, no directory lists
+  # The whole repository may sit in the web folder: only the page itself is served. No .git or other dot files, no sources, no directory lists
   RedirectMatch 404 "/\.(?!well-known/)"
-  RedirectMatch 404 "/(tools|tests)(/|$)"
-  RedirectMatch 404 "/(serve\.sh|deploy\.sh|package\.json|README\.md|build\.sh|engine\.c|libengine\.so)$"
+  RedirectMatch 404 "(?i)/(tools|tests)(/|$)"
+  RedirectMatch 404 "(?i)\.(sh|py|pyc|mjs|c|h|o|so|md|log|bak|orig|swp|zip|tar|gz)(/|$)|~$|/package(-lock)?\.json$"
   RedirectMatch 404 "/(data|js|engine)/?$"
 </IfModule>
 <IfModule mod_headers.c>
